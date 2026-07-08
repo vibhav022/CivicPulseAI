@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicPulse AI — Every Citizen Voice Matters</title>
+  <meta name="description" content="CivicPulse AI listens, classifies, scores urgency, and routes every civic voice to the right department. Now with one-tap voice reporting, auto language detection & translation." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Header / Navbar -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-mark"><i class="fa-solid fa-satellite-dish"></i></span>
+        <span class="brand-name">CivicPulse <span class="accent">AI</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Primary">
+        <button data-nav="home">Home</button>
+        <button data-nav="intake">Report Issue</button>
+        <div class="dropdown">
+          <button class="dropdown-toggle" data-nav="dashboard">Dashboard <i class="fa-solid fa-chevron-down"></i></button>
+          <div class="dropdown-menu">
+            <button data-nav="dashboard">Overview</button>
+            <button data-nav="tracker">Track Issue</button>
+            <button data-nav="admin">Admin Console</button>
+            <button data-nav="wards">Ward Intel</button>
+            <button data-nav="timeline">Timeline</button>
+            <button data-nav="pitch">Pitch</button>
+          </div>
+        </div>
+        <button data-nav="geomap">Map</button>
+        <button data-nav="pitch">About</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn btn-voice-nav" id="open-voice-nav">
+          <i class="fa-solid fa-microphone"></i> Voice Report
+        </button>
+        <!-- Session chip (shown when logged in) -->
+        <span class="session-chip" id="session-chip" hidden>
+          <span class="role-dot"></span>
+          <span id="session-label">Guest</span>
+          <button class="logout-link" id="logout-btn" title="Log out">Logout</button>
+        </span>
+        <!-- Login button (shown when logged out) -->
+        <button class="btn btn-dark" id="open-login-btn"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+        <!-- Admin Console shortcut (admin only) -->
+        <button class="btn btn-dark" id="admin-console-btn" data-nav="admin" hidden>Admin Console <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification toast anchor -->
+  <div id="toast-root"></div>
+
+  <!-- Voice Assistant Modal anchor -->
+  <div id="voice-modal-root"></div>
+
+  <!-- Login Modal anchor -->
+  <div id="login-modal-root"></div>
+
+  <!-- HERO -->
+  <section id="home" class="hero">
+  <video class="hero-video-bg" autoplay muted loop playsinline preload="auto" poster="">
+    <source src="./assets/video.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="hero-overlay"></div>
+    <div class="container hero-inner">
+      <div class="live-badge">
+        <span class="ping"><span class="ping-dot"></span><span class="ping-core"></span></span>
+        <span>Live constituency intelligence</span>
+      </div>
+      <h1 class="hero-title">Every Citizen Voice Matters.<br />AI Turns Complaints Into Action</h1>
+      <p class="hero-sub">
+        Municipal offices receive thousands of scattered complaints and no way to rank them.
+        CivicPulse AI listens, classifies, scores urgency, and routes every civic voice to the
+        right department — before it becomes a crisis.
+      </p>
+
+      <!-- NEW: Prominent one-tap voice CTA -->
+      <div class="hero-voice-card" id="hero-voice-card">
+        <div class="hero-voice-mic" id="hero-voice-mic"><i class="fa-solid fa-microphone"></i></div>
+        <div class="hero-voice-text">
+          <div class="hero-voice-title">Just speak. We'll do the rest.</div>
+          <div class="hero-voice-desc">Tap the mic, describe your issue in Hindi, English or Hinglish — AI auto-detects the language, translates, fills the form &amp; files the complaint for you.</div>
+        </div>
+        <button class="btn btn-blue" id="hero-voice-start"><i class="fa-solid fa-wand-magic-sparkles"></i> Start Voice Report</button>
+      </div>
+
+      <div class="hero-cta">
+        <button class="btn btn-blue" data-nav="intake"><i class="fa-solid fa-wand-magic-sparkles"></i> Report Manually</button>
+        <button class="btn btn-ghost" id="hero-admin-btn"><i class="fa-solid fa-user-shield"></i> Admin Login</button>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card"><i class="fa-solid fa-users"></i><div class="stat-val">15,000+</div><div class="stat-lbl">Complaints Analyzed</div></div>
+        <div class="stat-card"><i class="fa-solid fa-shield-halved"></i><div class="stat-val">96%</div><div class="stat-lbl">AI Accuracy</div></div>
+        <div class="stat-card"><i class="fa-solid fa-gauge-high"></i><div class="stat-val">4.8 sec</div><div class="stat-lbl">Avg. Processing Time</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTAKE -->
+  <section id="intake" class="section container">
+    <div class="section-head">
+      <div class="eyebrow eyebrow-blue"><span></span>Citizen Voice Intake</div>
+      <h2 class="section-title">Report an issue in under a minute.</h2>
+      <p class="section-desc">Speak or type — CivicPulse AI classifies the issue, scores its urgency, and routes it to the right department automatically. Or tap <strong>Voice Assistant</strong> to auto-fill everything hands-free.</p>
+    </div>
+
+    <div class="intake-grid">
+      <div class="panel intake-form">
+        <div class="intake-form-top">
+          <button class="btn btn-blue btn-voice-assistant" id="open-voice-assistant">
+            <i class="fa-solid fa-microphone-lines"></i> Use Voice Assistant (auto-fill)
+          </button>
+          <span class="intake-or">or fill manually below</span>
+        </div>
+        <div class="field-grid" id="intake-fields">
+          <label class="field"><span>Full name</span><input id="f-name" placeholder="e.g. Anita Sharma" /></label>
+          <label class="field"><span>Phone number (for WhatsApp updates)</span><input id="f-phone" placeholder="e.g. +91 98230 11142" /></label>
+          <label class="field"><span>Email-Id</span><input id="f-email" placeholder="e.g. xyz@gmail.com" /></label>
+          <label class="field"><span>State</span>
+            <select id="f-state"><option value="">Select state</option></select>
+          </label>
+          <label class="field"><span>City</span><input id="f-city" placeholder="e.g. Bhopal" /></label>
+          <label class="field"><span>Pincode</span><input id="f-pincode" placeholder="e.g. 110001" /></label>
+          <label class="field"><span>Ward number</span><input id="f-ward" placeholder="e.g. 12" /></label>
+          <label class="field"><span>Area / location</span><input id="f-area" placeholder="e.g. Rajendra Nagar, near water tank" /></label>
+          <label class="field field-full"><span>Issue category</span>
+            <select id="f-category"></select>
+          </label>
+          <label class="field field-full"><span>Complaint description</span>
+            <div class="textarea-wrap">
+              <textarea id="f-desc" rows="4" placeholder="Describe the issue in your own words, or tap the mic to speak..."></textarea>
+              <button type="button" class="mic-btn" id="desc-mic" title="Voice input"><i class="fa-solid fa-microphone"></i></button>
+            </div>
+            <div id="desc-voice-status" class="voice-status" hidden></div>
+          </label>
+        </div>
+
+        <!-- Original + translated preview (populated by voice assistant) -->
+        <div class="translate-preview" id="translate-preview" hidden></div>
+
+        <div class="chips" id="sample-chips"></div>
+        <button class="btn btn-blue" id="analyze-btn"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze with AI</button>
+      </div>
+
+      <div class="panel voice-visual">
+        <div class="vv-head">
+          <button class="vv-mic" id="vv-mic" title="Start voice input"><i class="fa-solid fa-microphone"></i></button>
+          <div>
+            <div class="vv-title" id="vv-title">Voice intake</div>
+            <div class="vv-sub">Hindi · English · Hinglish supported</div>
+          </div>
+        </div>
+        <div class="vv-bars" id="vv-bars"></div>
+        <p class="vv-caption" id="vv-caption">"पिछले 5 दिनों से पानी की सप्लाई नहीं आई है" — voice reports are transcribed, language-detected, translated and analyzed in the same pipeline as text complaints.</p>
+        <div class="vv-foot"><i class="fa-solid fa-wave-square"></i><span>Model: CivicPulse-NLP v2.3 · 210ms avg. latency</span></div>
+      </div>
+    </div>
+
+    <div id="analysis-result" class="analysis-result-wrap"></div>
+  </section>
+
+  <!-- TRACKER -->
+  <section id="tracker" class="section container">
+    <div class="section-head">
+      <div class="eyebrow eyebrow-blue"><span></span>Citizen Complaint Tracker</div>
+      <h2 class="section-title">Transparent progress updates from submission to resolution.</h2>
+    </div>
+    <div class="tracker-search">
+      <div class="search-input"><i class="fa-solid fa-magnifying-glass"></i><input id="track-query" placeholder="Enter Complaint ID, e.g. CP-2026-IND-0142" /></div>
+      <button class="btn btn-blue" id="track-btn">Track Status <i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <p id="track-notfound" class="track-notfound" hidden></p>
+    <div id="tracker-panel"></div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="section-alt">
+    <div class="container">
+      <div class="dash-head">
+        <div>
+          <div class="eyebrow eyebrow-bluedeep"><span></span>Admin Command Dashboard</div>
+          <h2 class="section-title">Ranked by AI priority score</h2>
+        </div>
+        <div class="filters" id="dash-filters"></div>
+      </div>
+      <div class="panel table-panel" id="dash-table"></div>
+    </div>
+  </section>
+
+  <!-- ADMIN CONSOLE (login-gated) -->
+  <section id="admin" class="section container">
+    <!-- Login gate: shown to non-admin visitors -->
+    <div id="admin-gate" class="admin-gate">
+      <div class="admin-gate-card">
+        <div class="admin-gate-lock"><i class="fa-solid fa-lock"></i></div>
+        <h3>Admin Action Console</h3>
+        <p>This area is restricted to municipal administrators. Please log in with an admin account to update complaint statuses, reassign departments, and notify citizens.</p>
+        <div class="admin-gate-actions">
+          <button class="btn btn-dark" id="admin-gate-login"><i class="fa-solid fa-user-shield"></i> Login as Admin</button>
+          <button class="btn btn-blue" data-nav="intake"><i class="fa-solid fa-bullhorn"></i> I'm a Citizen — Report an Issue</button>
+        </div>
+        <div class="admin-gate-hint">Demo admin login: <code>admin</code> / <code>admin123</code></div>
+      </div>
+    </div>
+
+    <!-- Admin content: shown only to logged-in admins -->
+    <div id="admin-content" hidden>
+      <div class="dash-head">
+        <div class="section-head" style="margin-bottom:0">
+          <div class="eyebrow eyebrow-navy"><span></span>Admin Action Console</div>
+          <h2 class="section-title">Update status, notify citizens, act on the ground.</h2>
+          <p class="section-desc">Expand any complaint to reassign it, move it through its lifecycle, and send a WhatsApp status update to the citizen who filed it.</p>
+        </div>
+        <button class="btn btn-dark" id="simulate-btn"><i class="fa-solid fa-bell"></i> Simulate Incoming Complaint</button>
+      </div>
+      <div class="admin-grid">
+        <div>
+          <div class="filters" id="admin-filters"></div>
+          <div id="admin-queue" class="admin-queue"></div>
+        </div>
+        <aside class="admin-side">
+          <div class="panel side-block">
+            <div class="side-label">Live message previews</div>
+            <div id="sms-admin"></div>
+            <div id="sms-citizen"></div>
+          </div>
+          <div class="panel side-block">
+            <div class="side-label">Communication log</div>
+            <div id="comm-log"></div>
+          </div>
+          <div class="info-note">
+            <i class="fa-solid fa-circle-info"></i>
+            <div><strong>How this works</strong><p>Every WhatsApp action opens a real wa.me link with a prefilled message — a stand-in for a production integration like Twilio or the WhatsApp Business API.</p></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- WARDS -->
+  <section id="wards" class="section container">
+    <div class="eyebrow eyebrow-green"><span></span>Ward Intelligence</div>
+    <h2 class="section-title mb-lg">Where problems concentrate — and why.</h2>
+    <div class="wards-grid">
+      <div class="panel ward-chart">
+        <div class="block-title">Complaint volume by ward</div>
+        <div id="ward-bars"></div>
+        <div class="block-title mt-lg">Category distribution</div>
+        <div class="cat-bar" id="cat-bar"></div>
+        <div class="cat-legend" id="cat-legend"></div>
+      </div>
+      <div class="ward-recs" id="ward-recs"></div>
+    </div>
+  </section>
+
+  <!-- GEO MAP -->
+  <section id="geomap" class="section container">
+    <div class="eyebrow eyebrow-blue"><span></span>Geo-Tagged Issue Intelligence</div>
+    <div class="dash-head">
+      <h2 class="section-title">AI clusters citizen complaints into live ward-level hotspots.</h2>
+      <div class="filters" id="map-filters"></div>
+    </div>
+    <div class="map-grid">
+      <div class="panel map-panel" id="map-panel">
+        <div class="map-bg"></div>
+        <div class="map-zones"></div>
+        <div class="map-surface" id="map-surface"></div>
+        <div class="map-legend" id="map-legend"></div>
+      </div>
+      <aside class="map-side">
+        <div class="panel side-block">
+          <div class="side-label"><i class="fa-solid fa-fire" style="color:#C5221F"></i> Hotspot Insights</div>
+          <div id="map-insights"></div>
+        </div>
+        <div class="rec-dark">
+          <div class="rec-dark-label"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommendation</div>
+          <p>Ward 12 and Ward 15 need immediate field inspection. Water shortage and drainage overflow are affecting dense residential zones.</p>
+        </div>
+        <div class="info-note">
+          <i class="fa-solid fa-circle-info"></i>
+          <div><strong>Why this matters</strong><p>Geo-tagged clustering helps local governments detect repeated complaints, identify underserved wards, and deploy resources where citizens need them most.</p></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section id="timeline" class="section-alt">
+    <div class="container">
+      <div class="eyebrow eyebrow-amber"><span></span>Civic Impact Timeline</div>
+      <h2 class="section-title mb-xl">From voice to resolution.</h2>
+      <div class="timeline" id="impact-timeline"></div>
+    </div>
+  </section>
+
+  <!-- PITCH -->
+  <section id="pitch" class="section container">
+    <div class="pitch-card">
+      <div class="pitch-glow"></div>
+      <div class="pitch-inner">
+        <div class="eyebrow eyebrow-light"><span></span>For the judges</div>
+        <h2 class="pitch-title">Every citizen voice, ranked into public action.</h2>
+        <div class="pitch-grid" id="pitch-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    CivicPulse AI — People's Priorities Track · Prototype for demonstration, all data is illustrative.
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/nlp.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
