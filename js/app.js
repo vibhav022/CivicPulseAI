@@ -365,14 +365,17 @@
   const descVoice = makeVoiceController({
     getBase: () => { const v = $("#f-desc").value.trim(); return v ? v + " " : ""; },
     onText: (t) => { $("#f-desc").value = t; },
-    onStart: () => { $("#desc-mic").classList.add("listening"); $("#vv-mic").classList.add("listening"); $("#vv-bars").classList.add("listening"); $("#vv-title").textContent = "Listening..."; showDescStatus("Listening... tap the mic again to stop.", false); },
-    onStop: () => { $("#desc-mic").classList.remove("listening"); $("#vv-mic").classList.remove("listening"); $("#vv-bars").classList.remove("listening"); $("#vv-title").textContent = "Voice intake"; $("#desc-voice-status").hidden = true; },
+    onStart: () => { $("#desc-mic").classList.add("listening"); showDescStatus("Listening... tap the mic again to stop.", false); },
+onStop: () => { $("#desc-mic").classList.remove("listening"); $("#desc-voice-status").hidden = true; },
+
+    // onStart: () => { $("#desc-mic").classList.add("listening"); $("#vv-mic").classList.add("listening"); $("#vv-bars").classList.add("listening"); $("#vv-title").textContent = "Listening..."; showDescStatus("Listening... tap the mic again to stop.", false); },
+    // onStop: () => { $("#desc-mic").classList.remove("listening"); $("#vv-mic").classList.remove("listening"); $("#vv-bars").classList.remove("listening"); $("#vv-title").textContent = "Voice intake"; $("#desc-voice-status").hidden = true; },
     onError: (msg) => showDescStatus(msg, false),
     onUnsupported: () => showDescStatus("Voice input isn't supported in this browser — try Chrome or Edge, or type your complaint.", true),
   });
   function showDescStatus(msg, info) { const s = $("#desc-voice-status"); s.hidden = false; s.className = "voice-status" + (info ? " info" : ""); s.innerHTML = info ? esc(msg) : `<span class="ping"><span class="ping-dot" style="background:${C.red}"></span><span class="ping-core" style="background:${C.red}"></span></span>${esc(msg)}`; }
   $("#desc-mic").addEventListener("click", () => descVoice.toggle());
-  $("#vv-mic").addEventListener("click", () => descVoice.toggle());
+  // $("#vv-mic").addEventListener("click", () => descVoice.toggle());
   $("#analyze-btn").addEventListener("click", () => { descVoice.stop(); const f = getForm(); if (!f.description.trim()) { showDescStatus("Please describe the issue first (type or use the mic).", true); return; } analyzeForm(f); setTimeout(() => scrollTo("intake"), 50); });
 
   /* ============================================================ TRACKER */
@@ -669,101 +672,173 @@
   }
 
   /* ============================================================ MAP */
-  function matchesMapFilter(h, f) {
-    switch (f) {
-      case "All Issues": return true;
-      case "Critical": return h.urgency === "Critical";
-      case "High": return h.urgency === "High";
-      case "Water": return h.category === "Water Supply";
-      case "Garbage": return h.category === "Sanitation";
-      case "Drainage": return h.category === "Drainage";
-      case "Resolved": return h.urgency === "Resolved";
-      default: return true;
-    }
-  }
-  function initMapFilters() {
-    const wrap = $("#map-filters");
-    wrap.innerHTML = `<i class="fa-solid fa-layer-group filter-icon"></i>`;
-    CP.MAP_FILTERS.forEach((f) => {
-      const b = el("button", "filter-btn" + (state.mapFilter === f ? " active" : ""), f);
-      b.addEventListener("click", () => { state.mapFilter = f; state.mapPinned = null; initMapFilters(); renderMap(); });
-      wrap.appendChild(b);
-    });
-  }
-  function renderMap() {
-    const zones = [
-      { l: "8%", t: "10%", w: "26%", h: "30%" }, { l: "56%", t: "8%", w: "30%", h: "26%" },
-      { l: "36%", t: "40%", w: "24%", h: "28%" }, { l: "64%", t: "44%", w: "28%", h: "34%" },
-      { l: "10%", t: "48%", w: "22%", h: "32%" },
-    ];
-    $(".map-zones").innerHTML = zones.map((z) => `<div class="map-zone" style="left:${z.l};top:${z.t};width:${z.w};height:${z.h}"></div>`).join("");
-    const surface = $("#map-surface");
-    const visible = CP.MAP_HOTSPOTS.filter((h) => matchesMapFilter(h, state.mapFilter));
-    surface.innerHTML = "";
-    visible.forEach((h) => surface.appendChild(mapMarker(h)));
-    const active = state.mapPinned && visible.find((h) => h.id === state.mapPinned);
-    if (active) surface.appendChild(hotspotCard(active));
-    $("#map-legend").innerHTML = [["Critical", MAP_MARKER.Critical.fg], ["High", MAP_MARKER.High.fg], ["Medium", MAP_MARKER.Medium.fg], ["Resolved", MAP_MARKER.Resolved.fg]]
-      .map(([l, c]) => `<div class="map-leg"><span class="dot" style="background:${c}"></span>${l}</div>`).join("");
-    renderMapInsights();
-  }
-  function mapMarker(h) {
-    const style = MAP_MARKER[h.urgency];
-    const size = 34 + Math.min(h.count, 14) * 2.4, glow = size * 2.1;
-    const active = state.mapPinned === h.id;
-    const m = el("div", "map-marker");
-    m.style.left = h.x + "%"; m.style.top = h.y + "%"; m.style.zIndex = active ? 30 : 10;
-    m.innerHTML = `<div class="mm-glow" style="width:${glow}px;height:${glow}px;background:radial-gradient(circle,${style.glow},transparent 70%)"></div>
-      ${h.urgency === "Critical" ? `<div class="mm-pulse" style="width:${size}px;height:${size}px;border-color:${style.fg}"></div>` : ""}
-      <button class="mm-bubble" style="width:${size}px;height:${size}px;background:${style.fg};font-size:${size*0.34}px;box-shadow:${active ? `0 0 0 4px #fff,0 0 0 6px ${style.fg}` : "0 4px 10px rgba(11,31,59,.25)"}">${h.count}</button>`;
-    m.querySelector(".mm-bubble").addEventListener("click", (e) => { e.stopPropagation(); state.mapPinned = state.mapPinned === h.id ? null : h.id; renderMap(); });
-    return m;
-  }
-  function hotspotCard(h) {
-    const style = MAP_MARKER[h.urgency];
-    const card = el("div", "hotspot-card");
-    card.style.left = Math.min(h.x, 68) + "%"; card.style.top = Math.min(h.y + 8, 68) + "%";
-    card.innerHTML = `<div class="hc-top"><div><div class="hc-area">${esc(h.area)}</div><div class="hc-sub">Ward ${h.ward} · ${esc(h.category)}</div></div><button class="hc-close"><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="hc-badges"><span class="hc-urg" style="color:${style.fg};background:${style.fg}1a">${esc(h.urgency)}</span><span class="hc-count">${h.count} complaints</span></div>
-      <p>${esc(h.action)}</p>`;
-    card.addEventListener("click", (e) => e.stopPropagation());
-    card.querySelector(".hc-close").addEventListener("click", () => { state.mapPinned = null; renderMap(); });
-    return card;
-  }
-  function renderMapInsights() {
-    const H = CP.MAP_HOTSPOTS;
-    const top = [...H].sort((a, b) => b.count - a.count)[0];
-    const highestRisk = [...H].filter((h) => h.urgency !== "Resolved").sort((a, b) => b.priority - a.priority)[0];
-    const totals = {}; H.forEach((h) => { totals[h.category] = (totals[h.category] || 0) + h.count; });
-    const topCat = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
-    const resolved = H.find((h) => h.urgency === "Resolved");
-    const row = (l, v, s, last) => `<div class="insight-row"${last ? ' style="border-bottom:none"' : ""}><div class="insight-lbl">${esc(l)}</div><div class="insight-val">${esc(v)}</div><div class="insight-sub">${esc(s)}</div></div>`;
-    $("#map-insights").innerHTML = row("Top hotspot", `${top.area}, Ward ${top.ward}`, `${top.count} complaints`)
-      + row("Most repeated issue", topCat[0], `${topCat[1]} complaints citywide`)
-      + row("Highest risk ward", `Ward ${highestRisk.ward}`, `Priority score ${highestRisk.priority}`)
-      + row("Fastest resolving dept.", resolved.dept, `Closed ${resolved.area} in avg. 18 hrs`, true);
-  }
-  $("#map-panel").addEventListener("click", () => { if (state.mapPinned) { state.mapPinned = null; renderMap(); } });
+  /* ============================================================ REAL MAP (Leaflet) */
+let leafletMap = null;
+let markerLayer = null;
 
-  /* ============================================================ TIMELINE */
-  function renderTimeline() {
-    $("#impact-timeline").innerHTML = `<div class="timeline-track"></div><div class="timeline-steps">${CP.TIMELINE.map((s, i) => {
-      const last = i === CP.TIMELINE.length - 1;
-      return `<div class="tl-step"><div class="tl-marker${last ? " last" : ""}"><i class="fa-solid ${s.icon}"></i></div>
-        <div class="tl-txt"><div class="tl-lbl">${esc(s.label)}</div><div class="tl-desc">${esc(s.desc)}</div></div></div>`;
-    }).join("")}</div>`;
+function initLeafletMap() {
+  if (leafletMap) return;
+  // Indore, India — city center
+  leafletMap = L.map("leaflet-map", {
+    center: [22.7196, 75.8577],
+    zoom: 12,
+    zoomControl: true,
+    scrollWheelZoom: false, // avoid hijacking page scroll
+    attributionControl: true,
+  });
+
+  // Use CartoDB Positron — clean, light basemap that matches the UI
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 19,
+  }).addTo(leafletMap);
+
+  markerLayer = L.layerGroup().addTo(leafletMap);
+
+  // Re-enable scroll-zoom once user clicks into the map
+  leafletMap.on("click", () => leafletMap.scrollWheelZoom.enable());
+  leafletMap.on("mouseout", () => leafletMap.scrollWheelZoom.disable());
+}
+
+function renderMap() {
+  initLeafletMap();
+  const visible = CP.MAP_HOTSPOTS.filter((h) => matchesMapFilter(h, state.mapFilter));
+  markerLayer.clearLayers();
+
+  const bounds = [];
+  visible.forEach((h) => {
+    if (h.lat == null || h.lng == null) return;
+    const style = MAP_MARKER[h.urgency];
+    const size = 34 + Math.min(h.count, 14) * 2.4;
+    const glow = size * 2.1;
+    const isCritical = h.urgency === "Critical";
+
+    const html = `
+      <div class="cp-marker">
+        ${isCritical ? `<div class="cpm-pulse" style="width:${size}px;height:${size}px;background:${style.glow};border:2px solid ${style.fg}"></div>` : ""}
+        <div class="cpm-core" style="width:${size}px;height:${size}px;background:${style.fg};font-size:${size * 0.36}px">${h.count}</div>
+      </div>`;
+
+    const icon = L.divIcon({
+      html,
+      className: "cp-marker-wrap",
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+      popupAnchor: [0, -size / 2],
+    });
+
+    const marker = L.marker([h.lat, h.lng], { icon }).addTo(markerLayer);
+    marker.bindPopup(popupHtml(h, style), { closeButton: true, maxWidth: 280 });
+
+    if (state.mapPinned === h.id) marker.openPopup();
+    marker.on("click", () => { state.mapPinned = h.id; });
+
+    bounds.push([h.lat, h.lng]);
+  });
+
+  if (bounds.length && state.mapFilter !== "All Issues") {
+    leafletMap.fitBounds(bounds, { padding: [50, 50], maxZoom: 14 });
   }
+
+  // Legend
+  $("#map-legend").innerHTML = [
+    ["Critical", MAP_MARKER.Critical.fg],
+    ["High", MAP_MARKER.High.fg],
+    ["Medium", MAP_MARKER.Medium.fg],
+    ["Resolved", MAP_MARKER.Resolved.fg],
+  ].map(([l, c]) => `<div class="map-leg"><span class="dot" style="background:${c}"></span>${l}</div>`).join("");
+
+  renderMapInsights();
+}
+
+function popupHtml(h, style) {
+  return `<div class="map-popup">
+    <div class="mp-top">
+      <div>
+        <div class="mp-area">${esc(h.area)}</div>
+        <div class="mp-sub">Ward ${h.ward} · ${esc(h.category)}</div>
+      </div>
+    </div>
+    <div class="mp-badges">
+      <span class="mp-urg" style="color:${style.fg};background:${style.fg}1a">${esc(h.urgency)}</span>
+      <span class="mp-count">${h.count} complaints</span>
+    </div>
+    <div class="mp-desc">${esc(h.action)}</div>
+    <div class="mp-dept">Assigned: <b>${esc(h.dept)}</b></div>
+  </div>`;
+}
+
+function matchesMapFilter(h, f) {
+  switch (f) {
+    case "All Issues": return true;
+    case "Critical": return h.urgency === "Critical";
+    case "High": return h.urgency === "High";
+    case "Water": return h.category === "Water Supply";
+    case "Garbage": return h.category === "Sanitation";
+    case "Drainage": return h.category === "Drainage";
+    case "Resolved": return h.urgency === "Resolved";
+    default: return true;
+  }
+}
+
+function initMapFilters() {
+  const wrap = $("#map-filters");
+  wrap.innerHTML = `<i class="fa-solid fa-layer-group filter-icon"></i>`;
+  CP.MAP_FILTERS.forEach((f) => {
+    const b = el("button", "filter-btn" + (state.mapFilter === f ? " active" : ""), f);
+    b.addEventListener("click", () => {
+      state.mapFilter = f;
+      state.mapPinned = null;
+      initMapFilters();
+      renderMap();
+      // Reset view when going back to "All"
+      if (f === "All Issues" && leafletMap) {
+        leafletMap.setView([22.7196, 75.8577], 12);
+      }
+    });
+    wrap.appendChild(b);
+  });
+}
+
+function renderMapInsights() {
+  const H = CP.MAP_HOTSPOTS;
+  const top = [...H].sort((a, b) => b.count - a.count)[0];
+  const highestRisk = [...H].filter((h) => h.urgency !== "Resolved").sort((a, b) => b.priority - a.priority)[0];
+  const totals = {}; H.forEach((h) => { totals[h.category] = (totals[h.category] || 0) + h.count; });
+  const topCat = Object.entries(totals).sort((a, b) => b[1] - a[1])[0];
+  const resolved = H.find((h) => h.urgency === "Resolved");
+  const row = (l, v, s, last) => `<div class="insight-row"${last ? ' style="border-bottom:none"' : ""}><div class="insight-lbl">${esc(l)}</div><div class="insight-val">${esc(v)}</div><div class="insight-sub">${esc(s)}</div></div>`;
+  $("#map-insights").innerHTML =
+    row("Top hotspot", `${top.area}, Ward ${top.ward}`, `${top.count} complaints`)
+    + row("Most repeated issue", topCat[0], `${topCat[1]} complaints citywide`)
+    + row("Highest risk ward", `Ward ${highestRisk.ward}`, `Priority score ${highestRisk.priority}`)
+    + row("Fastest resolving dept.", resolved.dept, `Closed ${resolved.area} in avg. 18 hrs`, true);
+}
+/* ============================================================ TIMELINE */
+function renderTimeline() {
+  $("#impact-timeline").innerHTML = `<div class="timeline-track"></div><div class="timeline-steps">${CP.TIMELINE.map((s, i) => {
+    const last = i === CP.TIMELINE.length - 1;
+    return `<div class="tl-step"><div class="tl-marker${last ? " last" : ""}"><i class="fa-solid ${s.icon}"></i></div>
+      <div class="tl-txt"><div class="tl-lbl">${esc(s.label)}</div><div class="tl-desc">${esc(s.desc)}</div></div></div>`;
+  }).join("")}</div>`;
+}
+
+
+
+
+
 
   /* ============================================================ PITCH */
-  function renderPitch() {
-    const items = [
-      { label: "Problem", text: "Civic complaints are scattered across calls, forms and social media — with no way to know what's urgent.", color: C.red },
-      { label: "Solution", text: "One AI pipeline that classifies, scores and routes every citizen voice to the right department, instantly.", color: C.blue },
-      { label: "AI impact", text: "Cuts triage time from days to seconds, understands Hindi, English & Hinglish, and surfaces ward-level patterns no manual review could catch.", color: C.green },
-      { label: "Why it matters for India", text: "Millions of civic grievances go unheard every year — CivicPulse AI gives every voice a measurable priority.", color: C.amber },
-    ];
-    $("#pitch-grid").innerHTML = items.map((it) => `<div class="pitch-item"><div class="pitch-item-hd"><span class="dot" style="background:${it.color}"></span><span>${esc(it.label)}</span></div><p>${esc(it.text)}</p></div>`).join("");
-  }
+  // function renderPitch() {
+  //   const items = [
+  //     { label: "Problem", text: "Civic complaints are scattered across calls, forms and social media — with no way to know what's urgent.", color: C.red },
+  //     { label: "Solution", text: "One AI pipeline that classifies, scores and routes every citizen voice to the right department, instantly.", color: C.blue },
+  //     { label: "AI impact", text: "Cuts triage time from days to seconds, understands Hindi, English & Hinglish, and surfaces ward-level patterns no manual review could catch.", color: C.green },
+  //     { label: "Why it matters for India", text: "Millions of civic grievances go unheard every year — CivicPulse AI gives every voice a measurable priority.", color: C.amber },
+  //   ];
+  //   $("#pitch-grid").innerHTML = items.map((it) => `<div class="pitch-item"><div class="pitch-item-hd"><span class="dot" style="background:${it.color}"></span><span>${esc(it.label)}</span></div><p>${esc(it.text)}</p></div>`).join("");
+  // }
 
   /* ====================================================================== */
   /*  WEB SPEECH CONTROLLER (shared by inline mic + voice assistant)        */
@@ -1084,7 +1159,6 @@
     renderWards();
     initMapFilters(); renderMap();
     renderTimeline();
-    renderPitch();
 
     // Apply role-based access LAST (renders admin widgets if admin)
     applyRoleAccess();

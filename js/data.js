@@ -114,13 +114,14 @@ CP.CATEGORY_LOGIC = {
 };
 
 CP.MAP_HOTSPOTS = [
-  { id:"vijaynagar", area:"Vijay Nagar", ward:12, category:"Water Supply", count:12, priority:96, urgency:"Critical", dept:"Water Board", action:"Deploy emergency tanker fleet across ward 12", x:26, y:30 },
-  { id:"palasia", area:"Palasia", ward:8, category:"Sanitation", count:8, priority:78, urgency:"High", dept:"Sanitation Dept.", action:"Increase pickup frequency, audit collection routes", x:66, y:20 },
-  { id:"rajwada", area:"Rajwada", ward:3, category:"Electrical", count:5, priority:58, urgency:"Medium", dept:"Electrical Maintenance", action:"Inspect and replace faulty streetlight ballasts", x:46, y:52 },
-  { id:"bengalisquare", area:"Bengali Square", ward:15, category:"Drainage", count:10, priority:92, urgency:"Critical", dept:"Municipal Engineering", action:"Deploy desilting crew, monitor overflow levels", x:78, y:58 },
-  { id:"bhawarkua", area:"Bhawarkua", ward:21, category:"Roads", count:7, priority:70, urgency:"High", dept:"Roads & Infrastructure", action:"Cold-mix patching, add hazard signage", x:34, y:76 },
-  { id:"scheme78", area:"Scheme 78", ward:18, category:"Sanitation", count:4, priority:32, urgency:"Resolved", dept:"Sanitation Dept.", action:"Issue resolved — routine monitoring only", x:16, y:58 },
+  { id:"vijaynagar", area:"Vijay Nagar", ward:12, category:"Water Supply", count:12, priority:96, urgency:"Critical", dept:"Water Board", action:"Deploy emergency tanker fleet across ward 12", lat:22.7533, lng:75.8937, x:26, y:30 },
+  { id:"palasia", area:"Palasia", ward:8, category:"Sanitation", count:8, priority:78, urgency:"High", dept:"Sanitation Dept.", action:"Increase pickup frequency, audit collection routes", lat:22.7244, lng:75.8839, x:66, y:20 },
+  { id:"rajwada", area:"Rajwada", ward:3, category:"Electrical", count:5, priority:58, urgency:"Medium", dept:"Electrical Maintenance", action:"Inspect and replace faulty streetlight ballasts", lat:22.7179, lng:75.8546, x:46, y:52 },
+  { id:"bengalisquare", area:"Bengali Square", ward:15, category:"Drainage", count:10, priority:92, urgency:"Critical", dept:"Municipal Engineering", action:"Deploy desilting crew, monitor overflow levels", lat:22.6893, lng:75.8674, x:78, y:58 },
+  { id:"bhawarkua", area:"Bhawarkua", ward:21, category:"Roads", count:7, priority:70, urgency:"High", dept:"Roads & Infrastructure", action:"Cold-mix patching, add hazard signage", lat:22.6797, lng:75.8698, x:34, y:76 },
+  { id:"scheme78", area:"Scheme 78", ward:18, category:"Sanitation", count:4, priority:32, urgency:"Resolved", dept:"Sanitation Dept.", action:"Issue resolved — routine monitoring only", lat:22.7522, lng:75.8347, x:16, y:58 },
 ];
+
 CP.MAP_FILTERS = ["All Issues","Critical","High","Water","Garbage","Drainage","Resolved"];
 
 CP.TRACKER_STAGES = [

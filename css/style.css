@@ -123,6 +123,10 @@ img{max-width:100%;display:block}
 /* Intake */
 .intake-grid{display:grid;grid-template-columns:1fr;gap:24px}
 @media(min-width:1000px){.intake-grid{grid-template-columns:3fr 2fr}}
+
+/* NEW — single column, form takes full width */
+.intake-grid{display:grid;grid-template-columns:1fr;gap:24px}
+
 .intake-form{padding:24px}
 @media(min-width:768px){.intake-form{padding:32px}}
 .intake-form-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:20px;border-bottom:1px dashed var(--lineStrong)}
@@ -441,7 +445,7 @@ img{max-width:100%;display:block}
 .tl-desc{font-size:12px;color:var(--navyFaint);margin-top:4px;max-width:160px}
 
 /* Pitch */
-.pitch-card{position:relative;overflow:hidden;border-radius:24px;padding:32px;background:linear-gradient(135deg,var(--navy),#0E2A50)}
+/* .pitch-card{position:relative;overflow:hidden;border-radius:24px;padding:32px;background:linear-gradient(135deg,var(--navy),#0E2A50)}
 @media(min-width:768px){.pitch-card{padding:56px}}
 .pitch-glow{position:absolute;bottom:-80px;left:-80px;width:288px;height:288px;border-radius:50%;background:radial-gradient(circle,rgba(26,115,232,.28),transparent 70%);pointer-events:none}
 .pitch-inner{position:relative}
@@ -453,7 +457,7 @@ img{max-width:100%;display:block}
 .pitch-item-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .pitch-item-hd .dot{width:8px;height:8px;border-radius:50%}
 .pitch-item-hd span{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9AB4E8}
-.pitch-item p{font-size:14px;line-height:1.6;color:#DCE4F2}
+.pitch-item p{font-size:14px;line-height:1.6;color:#DCE4F2} */
 
 /* Footer */
 .site-footer{padding:32px;text-align:center;font-size:12px;color:var(--navyFaint);border-top:1px solid var(--line)}
@@ -561,3 +565,30 @@ img{max-width:100%;display:block}
   .hero-video-bg{display:none}
   .hero-overlay{background:rgba(8,12,33,0.92)}
 }
+
+/* Real Leaflet map */
+.map-panel{position:relative;overflow:hidden;min-height:520px;padding:0}
+#leaflet-map{width:100%;height:520px;border-radius:18px;z-index:1}
+.leaflet-container{background:#EAEEF5;font-family:'Inter',sans-serif;border-radius:18px}
+.leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 16px 40px rgba(11,31,59,.22);padding:0}
+.leaflet-popup-content{margin:0;width:260px !important}
+.leaflet-popup-tip{box-shadow:0 8px 20px rgba(11,31,59,.15)}
+.map-popup{padding:16px}
+.map-popup .mp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.map-popup .mp-area{font-size:14px;font-weight:700;color:var(--navy)}
+.map-popup .mp-sub{font-size:11px;color:var(--navyFaint);margin-top:2px}
+.map-popup .mp-badges{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.map-popup .mp-urg{font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px}
+.map-popup .mp-count{font-size:11px;color:var(--navyFaint)}
+.map-popup .mp-desc{font-size:12px;line-height:1.55;color:var(--navySoft)}
+.map-popup .mp-dept{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--navyFaint)}
+.map-popup .mp-dept b{color:var(--navy)}
+
+/* Custom pulse marker */
+.cp-marker{position:relative;display:flex;align-items:center;justify-content:center}
+.cp-marker .cpm-core{position:relative;z-index:2;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-family:'JetBrains Mono',monospace;border:2px solid #fff;box-shadow:0 4px 10px rgba(11,31,59,.35);cursor:pointer;transition:transform .18s}
+.cp-marker:hover .cpm-core{transform:scale(1.12)}
+.cp-marker .cpm-pulse{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;animation:cpPulse 2.2s ease-out infinite}
+@keyframes cpPulse{0%{transform:translate(-50%,-50%) scale(.8);opacity:.7}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+
+.map-legend{position:absolute;bottom:14px;left:14px;z-index:500;display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-radius:12px;padding:8px 14px;background:rgba(255,255,255,.94);border:1px solid var(--line);box-shadow:0 4px 12px rgba(11,31,59,.08);backdrop-filter:blur(6px)}

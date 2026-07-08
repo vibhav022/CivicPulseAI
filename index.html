@@ -10,6 +10,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
   <link rel="stylesheet" href="css/style.css" />
+  <!-- Leaflet CSS + JS for real map -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
 </head>
 <body>
   <!-- Header / Navbar -->
@@ -266,35 +270,35 @@
   </section>
 
   <!-- GEO MAP -->
-  <section id="geomap" class="section container">
-    <div class="eyebrow eyebrow-blue"><span></span>Geo-Tagged Issue Intelligence</div>
-    <div class="dash-head">
-      <h2 class="section-title">AI clusters citizen complaints into live ward-level hotspots.</h2>
-      <div class="filters" id="map-filters"></div>
+  <!-- GEO MAP -->
+<section id="geomap" class="section container">
+  <div class="eyebrow eyebrow-blue"><span></span>Geo-Tagged Issue Intelligence</div>
+  <div class="dash-head">
+    <h2 class="section-title">AI clusters citizen complaints into live ward-level hotspots.</h2>
+    <div class="filters" id="map-filters"></div>
+  </div>
+  <div class="map-grid">
+    <div class="panel map-panel">
+      <div id="leaflet-map"></div>
+      <div class="map-legend" id="map-legend"></div>
     </div>
-    <div class="map-grid">
-      <div class="panel map-panel" id="map-panel">
-        <div class="map-bg"></div>
-        <div class="map-zones"></div>
-        <div class="map-surface" id="map-surface"></div>
-        <div class="map-legend" id="map-legend"></div>
+    <aside class="map-side">
+      <div class="panel side-block">
+        <div class="side-label"><i class="fa-solid fa-fire" style="color:#C5221F"></i> Hotspot Insights</div>
+        <div id="map-insights"></div>
       </div>
-      <aside class="map-side">
-        <div class="panel side-block">
-          <div class="side-label"><i class="fa-solid fa-fire" style="color:#C5221F"></i> Hotspot Insights</div>
-          <div id="map-insights"></div>
-        </div>
-        <div class="rec-dark">
-          <div class="rec-dark-label"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommendation</div>
-          <p>Ward 12 and Ward 15 need immediate field inspection. Water shortage and drainage overflow are affecting dense residential zones.</p>
-        </div>
-        <div class="info-note">
-          <i class="fa-solid fa-circle-info"></i>
-          <div><strong>Why this matters</strong><p>Geo-tagged clustering helps local governments detect repeated complaints, identify underserved wards, and deploy resources where citizens need them most.</p></div>
-        </div>
-      </aside>
-    </div>
-  </section>
+      <div class="rec-dark">
+        <div class="rec-dark-label"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Recommendation</div>
+        <p>Ward 12 and Ward 15 need immediate field inspection. Water shortage and drainage overflow are affecting dense residential zones.</p>
+      </div>
+      <div class="info-note">
+        <i class="fa-solid fa-circle-info"></i>
+        <div><strong>Why this matters</strong><p>Geo-tagged clustering helps local governments detect repeated complaints, identify underserved wards, and deploy resources where citizens need them most.</p></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
 
   <!-- TIMELINE -->
   <section id="timeline" class="section-alt">
@@ -306,16 +310,7 @@
   </section>
 
   <!-- PITCH -->
-  <section id="pitch" class="section container">
-    <div class="pitch-card">
-      <div class="pitch-glow"></div>
-      <div class="pitch-inner">
-        <div class="eyebrow eyebrow-light"><span></span>For the judges</div>
-        <h2 class="pitch-title">Every citizen voice, ranked into public action.</h2>
-        <div class="pitch-grid" id="pitch-grid"></div>
-      </div>
-    </div>
-  </section>
+ 
 
   <footer class="site-footer">
     CivicPulse AI — People's Priorities Track · Prototype for demonstration, all data is illustrative.
